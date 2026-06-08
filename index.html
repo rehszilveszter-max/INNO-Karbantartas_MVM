@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Napelem Rendszer Karbantartás – Árajánlat</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap');
+
+  :root {
+    --sun: #F59E0B;
+    --sun-light: #FEF3C7;
+    --sun-pale: #FFFBEB;
+    --ink: #1C1917;
+    --ink-mid: #57534E;
+    --ink-light: #A8A29E;
+    --border: #E7E5E4;
+    --bg: #FAFAF9;
+    --white: #FFFFFF;
+    --green: #16A34A;
+    --red: #DC2626;
+    --blue: #2563EB;
+    --tier1: #0F766E;
+    --tier2: #1D4ED8;
+    --tier3: #7C3AED;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    .no-print { display: none !important; }
+    body { background: white; font-size: 12px; }
+    .page { box-shadow: none; margin: 0; border-radius: 0; }
+    .tier-card { break-inside: avoid; }
+    .checklist-grid { break-inside: avoid; }
+  }
+
+  /* ── LAYOUT ── */
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--white);
+    box-shadow: 0 4px 40px rgba(0,0,0,0.08);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--ink);
+    color: white;
+    padding: 40px 48px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 240px; height: 240px;
+    background: radial-gradient(circle, rgba(245,158,11,0.25) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .company-block h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+  .company-block .tagline {
+    color: rgba(255,255,255,0.55);
+    font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .doc-meta {
+    text-align: right;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.8;
+  }
+  .doc-meta .doc-id {
+    font-size: 14px;
+    color: var(--sun);
+    font-weight: 500;
+  }
+  .header-subtitle {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .header-subtitle .label {
+    font-size: 20px;
+    font-weight: 600;
+    color: white;
+    letter-spacing: -0.3px;
+  }
+  .badge {
+    background: var(--sun);
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  /* ── INTRO ── */
+  .intro {
+    padding: 32px 48px;
+    border-bottom: 1px solid var(--border);
+    background: var(--sun-pale);
+  }
+  .intro p {
+    color: var(--ink-mid);
+    font-size: 13.5px;
+    max-width: 720px;
+    line-height: 1.75;
+  }
+  .intro strong { color: var(--ink); }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    padding: 28px 48px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .section-title h2 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-light);
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── PRICING TIERS ── */
+  .tier-grid {
+    padding: 0 48px 40px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .tier-card {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    transition: box-shadow 0.2s;
+  }
+  .tier-card:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.08); }
+
+  .tier-header {
+    padding: 20px 20px 16px;
+    color: white;
+    position: relative;
+  }
+  .tier-card:nth-child(1) .tier-header { background: var(--tier1); }
+  .tier-card:nth-child(2) .tier-header { background: var(--tier2); }
+  .tier-card:nth-child(3) .tier-header { background: var(--tier3); }
+
+  .tier-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+  .tier-range {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 4px 0 2px;
+    line-height: 1.1;
+  }
+  .tier-desc {
+    font-size: 11px;
+    opacity: 0.65;
+  }
+
+  .tier-body {
+    padding: 20px;
+    background: white;
+  }
+
+  .price-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .price-row:last-child { border-bottom: none; }
+  .price-row .price-label {
+    font-size: 12px;
+    color: var(--ink-mid);
+    font-weight: 400;
+  }
+  .price-row .price-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .price-row .price-value.editable {
+    cursor: pointer;
+    border-bottom: 1.5px dashed var(--sun);
+    outline: none;
+    padding: 1px 4px;
+    border-radius: 3px;
+    min-width: 80px;
+    text-align: right;
+  }
+  .price-row .price-value.editable:focus {
+    background: var(--sun-light);
+    border-color: var(--sun);
+  }
+  .price-note {
+    font-size: 10.5px;
+    color: var(--ink-light);
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+
+  /* edit hint */
+  .edit-hint {
+    padding: 0 48px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .edit-hint span {
+    font-size: 11.5px;
+    color: var(--ink-light);
+  }
+  .edit-hint .dot {
+    width: 8px; height: 8px;
+    background: var(--sun);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── CHECKLIST ── */
+  .checklist-section {
+    padding: 0 48px 40px;
+  }
+  .checklist-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .checklist-block {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .checklist-block-header {
+    padding: 12px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .checklist-block-header .icon {
+    font-size: 16px;
+  }
+  .checklist-block-header h3 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.3px;
+  }
+  .checklist-block-body { padding: 8px 0; }
+
+  .check-group-title {
+    padding: 6px 16px 2px;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .check-group-title.critical { color: var(--red); }
+  .check-group-title.watch { color: var(--blue); }
+  .check-group-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+  }
+  .check-group-title.critical::after { background: rgba(220,38,38,0.2); }
+  .check-group-title.watch::after { background: rgba(37,99,235,0.2); }
+
+  .check-item {
+    padding: 5px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-mid);
+    line-height: 1.5;
+  }
+  .check-box {
+    width: 14px; height: 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── SCOPE TABLE ── */
+  .scope-section { padding: 0 48px 40px; }
+  .scope-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .scope-table th {
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--ink-mid);
+    text-transform: uppercase;
+  }
+  .scope-table td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    color: var(--ink-mid);
+    vertical-align: top;
+  }
+  .scope-table tr:nth-child(even) td { background: var(--bg); }
+  .scope-table .included { color: var(--green); font-weight: 600; font-size: 14px; }
+  .scope-table .excluded { color: var(--ink-light); font-size: 14px; }
+  .scope-table .optional { color: var(--sun); font-weight: 600; font-size: 14px; }
+
+  /* ── TERMS ── */
+  .terms-section {
+    padding: 0 48px 40px;
+  }
+  .terms-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .term-block {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .term-block h4 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 6px;
+  }
+  .term-block p {
+    font-size: 12.5px;
+    color: var(--ink-mid);
+    line-height: 1.6;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.45);
+    padding: 24px 48px;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .footer strong { color: rgba(255,255,255,0.7); }
+
+  /* ── PRINT BUTTON ── */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .toolbar-info {
+    font-size: 12px;
+    color: var(--ink-light);
+  }
+  .btn {
+    padding: 8px 18px;
+    border-radius: 7px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: white;
+  }
+  .btn-primary:hover { background: #292524; }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--ink-mid);
+  }
+  .btn-outline:hover { border-color: var(--ink-mid); }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <span class="toolbar-info">💡 Az aláhúzott összegek kattintásra szerkeszthetők — nyomtatás előtt állítsd be az árakat.</span>
+  <div style="display:flex;gap:8px;">
+    <button class="btn btn-outline" onclick="resetPrices()">↺ Alapárak visszaállítása</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨 Nyomtatás / PDF mentés</button>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="company-block">
+        <div class="tagline">Innovatív Napelem Kft.</div>
+        <h1>Napelem Rendszer<br>Karbantartás</h1>
+      </div>
+      <div class="doc-meta">
+        <div class="doc-id">KARBANTARTÁS-2025</div>
+        <div>Érvényes: 2025. január 1-től</div>
+        <div>Verzió: 1.0</div>
+        <div style="margin-top:8px;">Készítette: Innovatív Napelem Kft.</div>
+      </div>
+    </div>
+    <div class="header-subtitle">
+      <span class="label">Díjszabás és műszaki tartalom</span>
+      <span class="badge">Partner ajánlat</span>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="intro">
+    <p>
+      Az alábbi árazás a <strong>napelem rendszer éves karbantartási vizsgálatára</strong> vonatkozik, 
+      három teljesítménysávban. Az árak feltétele, hogy a helyszíni dokumentáció rendelkezésre áll 
+      (<strong>egyvonalas rajz, átadás-átvételi jegyzőkönyv, legfrissebb VBF jegyzőkönyv (érintésvédelmi)</strong>). Dokumentáció hiányában 
+      csak <strong>részleges jegyzőkönyv készítését</strong> áll módunkban kiállítani. A karbantartás elvégzése <strong>tételes karbantartási 
+      jegyzőkönyvvel</strong> zárul.
+    </p>
+  </div>
+
+  <!-- PRICING -->
+  <div class="section-title">
+    <h2>Árazási sávok</h2>
+  </div>
+
+  <div class="edit-hint no-print">
+    <div class="dot"></div>
+    <span>Az <u>aláhúzott összegek</u> szerkeszthetők – kattints rájuk és írd át az árat</span>
+  </div>
+
+  <div class="tier-grid">
+
+    <!-- TIER 1 -->
+    <div class="tier-card">
+      <div class="tier-header">
+        <div class="tier-label">1. Sáv</div>
+        <div class="tier-range">1–15 kW</div>
+        <div class="tier-desc">Lakóingatlan / kisüzem</div>
+      </div>
+      <div class="tier-body">
+        <div class="price-row">
+          <span class="price-label">Nettó listaár</span>
+          <span class="price-value editable" contenteditable="true" data-default="75 000 Ft">75 000 Ft</span>
+        </div>
+        <div class="price-row">
+          <span class="price-label">Mozgástér (partnertől)</span>
+          <span class="price-value editable" contenteditable="true" data-default="48 000 Ft">48 000 Ft</span>
+        </div>
+        <div class="price-row">
+          <span class="price-label">Keretes minimum</span>
+          <span class="price-value editable" contenteditable="true" data-default="42 000 Ft">42 000 Ft</span>
+        </div>
+        <div class="price-note">
+          + ÁFA. Akkumulátor rendszer esetén +<span class="editable" contenteditable="true" data-default="8 000 Ft" style="border-bottom:1.5px dashed #F59E0B;cursor:pointer;padding:0 3px;font-family:'DM Mono',monospace;font-size:11px;">8 000 Ft</span> pótdíj.
+        </div>
+      </div>
+    </div>
+
+    <!-- TIER 2 -->
+    <div class="tier-card">
+      <div class="tier-header">
+        <div class="tier-label">2. Sáv</div>
+        <div class="tier-range">15–30 kW</div>
+        <div class="tier-desc">Kis-/középvállalkozás</div>
+      </div>
+      <div class="tier-body">
+        <div class="price-row">
+          <span class="price-label">Nettó listaár</span>
+          <span class="price-value editable" contenteditable="true" data-default="95 000 Ft">95 000 Ft</span>
+        </div>
+        <div class="price-row">
+          <span class="price-label">Mozgástér (partnertől)</span>
+          <span class="price-value editable" contenteditable="true" data-default="82 000 Ft">82 000 Ft</span>
+        </div>
+        <div class="price-row">
+          <span class="price-label">Keretes minimum</span>
+          <span class="price-value editable" contenteditable="true" data-default="72 000 Ft">72 000 Ft</span>
+        </div>
+        <div class="price-note">
+          + ÁFA. Akkumulátor rendszer esetén +<span class="editable" contenteditable="true" data-default="12 000 Ft" style="border-bottom:1.5px dashed #F59E0B;cursor:pointer;padding:0 3px;font-family:'DM Mono',monospace;font-size:11px;">12 000 Ft</span> pótdíj.
+        </div>
+      </div>
+    </div>
+
+    <!-- TIER 3 -->
+    <div class="tier-card">
+      <div class="tier-header">
+        <div class="tier-label">3. Sáv</div>
+        <div class="tier-range">30–50 kW</div>
+        <div class="tier-desc">Középvállalkozás / ipari</div>
+      </div>
+      <div class="tier-body">
+        <div class="price-row">
+          <span class="price-label">Nettó listaár</span>
+          <span class="price-value editable" contenteditable="true" data-default="125 000 Ft">125 000 Ft</span>
+        </div>
+        <div class="price-row">
+          <span class="price-label">Mozgástér (partnertől)</span>
+          <span class="price-value editable" contenteditable="true" data-default="135 000 Ft">135 000 Ft</span>
+        </div>
+        <div class="price-row">
+          <span class="price-label">Keretes minimum</span>
+          <span class="price-value editable" contenteditable="true" data-default="118 000 Ft">118 000 Ft</span>
+        </div>
+        <div class="price-note">
+          + ÁFA. Akkumulátor rendszer esetén +<span class="editable" contenteditable="true" data-default="18 000 Ft" style="border-bottom:1.5px dashed #F59E0B;cursor:pointer;padding:0 3px;font-family:'DM Mono',monospace;font-size:11px;">18 000 Ft</span> pótdíj.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SCOPE TABLE -->
+  <div class="section-title">
+    <h2>Szolgáltatás terjedelem</h2>
+  </div>
+  <div class="scope-section">
+    <table class="scope-table">
+      <thead>
+        <tr>
+          <th>Tevékenység</th>
+          <th>1–15 kW</th>
+          <th>15–30 kW</th>
+          <th>30–50 kW</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Villamos műszeres ellenőrzés (DC/AC)</td>
+          <td><span class="included">✓</span></td>
+          <td><span class="included">✓</span></td>
+          <td><span class="included">✓</span></td>
+        </tr>
+        <tr>
+          <td>Napelem modul szúrópróba szerű vizuális + termikus vizsgálata</td>
+          <td><span class="included">✓</span></td>
+          <td><span class="included">✓</span></td>
+          <td><span class="included">✓</span></td>
+        </tr>
+        <tr>
+          <td>Inverter állapot, hibakód, firmware ellenőrzés</td>
+          <td><span class="included">✓</span></td>
+          <td><span class="included">✓</span></td>
+          <td><span class="included">✓</span></td>
+        </tr>
+        <tr>
+          <td>Monitoring / adatkapcsolat ellenőrzés</td>
+          <td><span class="included">✓</span></td>
+          <td><span class="included">✓</span></td>
+          <td><span class="included">✓</span></td>
+        </tr>
+        <tr>
+          <td>Tartószerkezet szúrópróba szerű vizsgálata, mechanikai szemrevételezés</td>
+          <td><span class="included">✓</span></td>
+          <td><span class="included">✓</span></td>
+          <td><span class="included">✓</span></td>
+        </tr>
+        <tr>
+          <td>Teljesítmény / Teljesítmény-arány kiértékelés</td>
+          <td><span class="included">✓</span></td>
+          <td><span class="included">✓</span></td>
+          <td><span class="included">✓</span></td>
+        </tr>
+        <tr>
+          <td>Akkumulátor rendszer (BMS, cellák, SOH)</td>
+          <td><span class="optional">+</span> pótdíj</td>
+          <td><span class="optional">+</span> pótdíj</td>
+          <td><span class="optional">+</span> pótdíj</td>
+        </tr>
+        <tr>
+          <td>Tételes karbantartási jegyzőkönyv elektronikus úton küldve a mérések kiértékelését követően</td>
+          <td><span class="included">✓</span></td>
+          <td><span class="included">✓</span></td>
+          <td><span class="included">✓</span></td>
+        </tr>
+        <tr>
+          <td>Hibaelhárítás / javítás (anyag + munka)</td>
+          <td><span class="excluded">—</span></td>
+          <td><span class="excluded">—</span></td>
+          <td><span class="excluded">—</span></td>
+        </tr>
+        <tr>
+          <td>Panelmosás</td>
+          <td><span class="optional">+</span> külön áron</td>
+          <td><span class="optional">+</span> külön áron</td>
+          <td><span class="optional">+</span> külön áron</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div class="section-title">
+    <h2>Ellenőrzési pontok</h2>
+  </div>
+  <div class="checklist-section">
+    <div class="checklist-grid">
+
+      <!-- Villamos -->
+      <div class="checklist-block">
+        <div class="checklist-block-header">
+          <span class="icon">⚡</span>
+          <h3>Villamos rendszer</h3>
+        </div>
+        <div class="checklist-block-body">
+          <div class="check-group-title critical">Kritikus</div>
+          <div class="check-item"><div class="check-box"></div>DC csatlakozók nem lazák / nem égtek meg</div>
+          <div class="check-item"><div class="check-box"></div>AC megszakítók megfelelően működnek</div>
+          <div class="check-item"><div class="check-box"></div>Érintésvédelem rendben</div>
+          <div class="check-item"><div class="check-box"></div>SPD (túlfeszültség-védelem) nem hibás</div>
+          <div class="check-item"><div class="check-box"></div>AC elosztó állapota megfelelő</div>
+          <div class="check-item"><div class="check-box"></div>DC elosztó állapota megfelelő</div>
+          <div class="check-item"><div class="check-box"></div>Csatlakozási pontok megfelelőek</div>
+          <div class="check-group-title watch">Figyelendő</div>
+          <div class="check-item"><div class="check-box"></div>Fázisterhelés kiegyensúlyozott</div>
+          <div class="check-item"><div class="check-box"></div>Szigetelési ellenállás megfelelő</div>
+          <div class="check-item"><div class="check-box"></div>Kábelek nem sérültek</div>
+        </div>
+      </div>
+
+      <!-- Napelem modulok -->
+      <div class="checklist-block">
+        <div class="checklist-block-header">
+          <span class="icon">☀️</span>
+          <h3>Napelem modulok</h3>
+        </div>
+        <div class="checklist-block-body">
+          <div class="check-group-title critical">Kritikus</div>
+          <div class="check-item"><div class="check-box"></div>Nincs repedt panel</div>
+          <div class="check-item"><div class="check-box"></div>Nincs hot-spot (termikus vagy vizuális)</div>
+          <div class="check-item"><div class="check-box"></div>MC4 csatlakozók épek</div>
+          <div class="check-group-title watch">Figyelendő</div>
+          <div class="check-item"><div class="check-box"></div>Nincs delamináció</div>
+          <div class="check-item"><div class="check-box"></div>Nincs árnyékolás új objektumtól</div>
+          <div class="check-item"><div class="check-box"></div>Tartószerkezet stabil</div>
+        </div>
+      </div>
+
+      <!-- Inverter -->
+      <div class="checklist-block">
+        <div class="checklist-block-header">
+          <span class="icon">🔄</span>
+          <h3>Inverter</h3>
+        </div>
+        <div class="checklist-block-body">
+          <div class="check-group-title critical">Kritikus</div>
+          <div class="check-item"><div class="check-box"></div>Nincs aktív hibakód</div>
+          <div class="check-item"><div class="check-box"></div>Nem melegszik túl</div>
+          <div class="check-item"><div class="check-box"></div>Nem áll le időszakosan</div>
+          <div class="check-group-title watch">Figyelendő</div>
+          <div class="check-item"><div class="check-box"></div>Ventilátor működik</div>
+          <div class="check-item"><div class="check-box"></div>Firmware naprakész</div>
+          <div class="check-item"><div class="check-box"></div>DC/AC csatlakozások stabilak</div>
+        </div>
+      </div>
+
+      <!-- Akkumulátor -->
+      <div class="checklist-block">
+        <div class="checklist-block-header">
+          <span class="icon">🔋</span>
+          <h3>Akkumulátor rendszer</h3>
+        </div>
+        <div class="checklist-block-body">
+          <div class="check-group-title critical">Kritikus</div>
+          <div class="check-item"><div class="check-box"></div>Nincs BMS hiba</div>
+          <div class="check-item"><div class="check-box"></div>Cellafeszültségek nem szórnak</div>
+          <div class="check-item"><div class="check-box"></div>Nincs túlmelegedés</div>
+          <div class="check-item"><div class="check-box"></div>Vezeték csatlakozások megfelelőek</div>
+          <div class="check-group-title watch">Figyelendő</div>
+          <div class="check-item"><div class="check-box"></div>SOC / SOH normál tartományban</div>
+          <div class="check-item"><div class="check-box"></div>Ciklusszám elfogadható</div>
+          <div class="check-item"><div class="check-box"></div>Nincs fizikai deformáció</div>
+        </div>
+      </div>
+
+      <!-- Monitoring -->
+      <div class="checklist-block">
+        <div class="checklist-block-header">
+          <span class="icon">📡</span>
+          <h3>Monitoring</h3>
+        </div>
+        <div class="checklist-block-body">
+          <div class="check-group-title critical">Kritikus</div>
+          <div class="check-item"><div class="check-box"></div>Adatkapcsolat folyamatos</div>
+          <div class="check-item"><div class="check-box"></div>Termelési adatok érkeznek</div>
+          <div class="check-item"><div class="check-box"></div>Nincs hosszabb kapcsolatkiesés</div>
+          <div class="check-group-title watch">Figyelendő</div>
+          <div class="check-item"><div class="check-box"></div>String szintű eltérés: van / nincs (megfelelő aláhúzandó)</div>
+          <div class="check-item"><div class="check-box"></div>Adatok konzisztensek</div>
+          <div class="check-item"><div class="check-box"></div>API / integráció: van / nincs (megfelelő aláhúzandó)</div>
+        </div>
+      </div>
+
+      <!-- Mechanikai + Teljesítmény -->
+      <div class="checklist-block">
+        <div class="checklist-block-header">
+          <span class="icon">🔩</span>
+          <h3>Mechanikai rendszer & Teljesítmény</h3>
+        </div>
+        <div class="checklist-block-body">
+          <div class="check-group-title critical">Kritikus — Mechanika</div>
+          <div class="check-item"><div class="check-box"></div>Tartószerkezet szúrópróba szerű vizsgálata</div>
+          <div class="check-item"><div class="check-box"></div>Beázási nyomok vizuális ellenőrzése</div>
+          <div class="check-item"><div class="check-box"></div>Nyomvonalak bevezetéseinek vizsgálata</div>
+          <div class="check-item"><div class="check-box"></div>Napelemes rendszer műszerrel ellenőrzött teljesítménye megfelelő: igen / nem (megfelelő aláhúzandó)</div>
+          <div class="check-group-title watch">Figyelendő — Mechanika</div>
+          <div class="check-item"><div class="check-box"></div>Csavarok nem korrodáltak</div>
+          <div class="check-item"><div class="check-box"></div>Földelési pontok rendben</div>
+          <div class="check-item"><div class="check-box"></div>EPH folytonosság rendben</div>
+          <div class="check-group-title critical">Kritikus — Teljesítmény</div>
+          <div class="check-item"><div class="check-box"></div>Jelentős termeléskiesés nincs (&gt;10–15%)</div>
+          <div class="check-group-title watch">Figyelendő — Teljesítmény</div>
+          <div class="check-item"><div class="check-box"></div>Teljesítmény-arány megfelelő</div>
+          <div class="check-item"><div class="check-box"></div>Stringek közti eltérés &lt;5–10%</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TERMS -->
+  <div class="section-title">
+    <h2>Feltételek és megjegyzések</h2>
+  </div>
+  <div class="terms-section">
+    <div class="terms-grid">
+      <div class="term-block">
+        <h4>Dokumentáció</h4>
+        <p>Az árak feltétele az egyvonalas rajz, az eredeti kivitelezési átadás-átvételi jegyzőkönyv, valamint a <strong>legfrissebb VBF (érintésvédelmi) jegyzőkönyv</strong> rendelkezésre állása. Hiány esetén csak <strong>részleges jegyzőkönyv</strong> kiállítására van lehetőség.</p>
+      </div>
+      <div class="term-block">
+        <h4>Helyszín és kiszállás</h4>
+        <p>Az árak <strong>50 km-es sugarú</strong> körzetben értendők. Ezen túl km-alapú kiszállási pótdíj kerül felszámításra (egyeztetés szerint).</p>
+      </div>
+      <div class="term-block">
+        <h4>Akkumulátor pótdíj</h4>
+        <p>Hibrid / off-grid rendszerek esetén az akkumulátor modul ellenőrzése <strong>opcionális pótdíjas szolgáltatás</strong>. Az összeg sávonként eltér (lásd árazási tábla).</p>
+      </div>
+      <div class="term-block">
+        <h4>Panelmosás kombináció</h4>
+        <p>Karbantartás és panelmosás <strong>együtt megrendelve kedvezményes</strong> áron elvégezhető — részletes ajánlat egyedi megállapodás szerint.</p>
+      </div>
+      <div class="term-block">
+        <h4>Eredmény / dokumentáció</h4>
+        <p>Minden karbantartás <strong>tételes karbantartási jegyzőkönyvvel</strong> zárul, amelyet elektronikus úton küldünk meg a mérések kiértékelését követően. A dokumentum tartalmazza a kritikus és figyelendő pontok állapotát, valamint az esetleges javaslatokat.</p>
+      </div>
+      <div class="term-block">
+        <h4>Monitoring hozzáférés</h4>
+        <p>Az inverter állapotának (hibakódok, firmware, DC/AC értékek, leállások) teljes körű ellenőrzése csak abban az esetben elvégezhető, ha a <strong>monitoring felülethez (pl. Solarman, SolarmanBusiness, FusionSolar) hozzáférést biztosítanak</strong> számunkra. Hozzáférés hiányában az inverter vizsgálata a fizikálisan leolvasható adatokra korlátozódik, és a jegyzőkönyvben ez rögzítésre kerül.</p>
+      </div>
+      <div class="term-block">
+        <h4>Érvényesség</h4>
+        <p>Az ajánlat a megküldéstől számított <strong>30 napig érvényes</strong>. Az árak az anyagköltség-változás miatt módosíthatók; az elfogadott ajánlat rögzített.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div>
+      <strong>Innovatív Napelem Kft.</strong><br>
+      Minden jog fenntartva · Belső használatra
+    </div>
+    <div style="text-align:right;">
+      Az árak nettó összegek, az ÁFA-t nem tartalmazzák.<br>
+      Egyedi méretű vagy speciális rendszerek esetén egyedi árajánlat szükséges.
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Reset to default prices
+  function resetPrices() {
+    document.querySelectorAll('[data-default]').forEach(el => {
+      el.textContent = el.dataset.default;
+    });
+  }
+
+  // Prevent accidental newlines in editable fields
+  document.querySelectorAll('[contenteditable="true"]').forEach(el => {
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
+    });
+    el.addEventListener('focus', () => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+</script>
+</body>
+</html>
